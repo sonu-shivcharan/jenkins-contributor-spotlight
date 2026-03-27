@@ -21,6 +21,9 @@ h4 {
     line-height: 1.2;
 }
 
+a {
+    text-decoration: none;
+}
 p,
 blockquote {
     margin-bottom: 0.75rem;

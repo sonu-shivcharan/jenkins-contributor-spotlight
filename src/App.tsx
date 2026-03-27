@@ -1,3 +1,4 @@
+import { useState, useEffect, type ReactEventHandler } from 'react';
 import {
     Box,
     Typography,
@@ -9,45 +10,35 @@ import {
     CardMedia,
 } from '@mui/material';
 import JenkinsLogo from './images/jenkins.png';
+import ContributorCard from './Components/Contributor/ContributorCard';
 
-interface ContributorAttributes {
-    'page-name'?: string;
-    'page-linkedin'?: string;
-    'page-twitter'?: string;
-    'page-github'?: string;
-    'page-email'?: string;
-    'page-image'?: string;
-    'page-pronouns'?: string;
-    'page-location'?: string;
-    'page-firstcommit'?: string;
-    'page-datepublished'?: string;
-    'page-featured'?: string;
-    'page-intro'?: string;
-    [key: string]: string | undefined;
-}
+import type { AdocModule } from './types/contributor';
 
-interface AdocModule {
-    attributes: ContributorAttributes;
-    default: string;
-}
 
 // Use Vite's glob import to automatically pick up all .adoc files in the directory
-const adocModules = import.meta.glob<AdocModule>(
-    './pages/contributors/*.adoc',
-    {
-        eager: true,
-    }
-);
-
-// Convert the glob object into an array we can map over
-const contributors = Object.entries(adocModules).map(([path, module]) => ({
-    path,
-    attributes: module.attributes,
-}));
+// Reverted to lazy loading (on-demand)
+const adocModules = import.meta.glob<AdocModule>('./pages/contributors/*.adoc');
+const contributorPaths = Object.keys(adocModules);
 
 function App() {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+    const [darkmode, setDarkmode] = useState<boolean | null>(null);
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const mediaquery =
+                window.matchMedia &&
+                window.matchMedia('(prefers-color-scheme: dark)');
+            setDarkmode(mediaquery.matches);
+            const handler = (event: MediaQueryListEvent) => {
+                setDarkmode(event.matches);
+            };
+            mediaquery.addEventListener('change', handler);
+            return () => {
+                mediaquery.removeEventListener('change', handler);
+            };
+        }
+    }, []);
     return (
         <>
             <Box
@@ -97,100 +88,16 @@ function App() {
                     spacing={4}
                     justifyContent='center'
                     sx={{ maxWidth: '1200px', margin: '0 auto' }}
+                    className={`contributors-container ${darkmode ? 'dark' : 'light'}`}
                 >
-                    {contributors.map((contrib, index) => (
-                        <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
-                            <Card
-                                sx={{
-                                    height: '100%',
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    boxShadow: 3,
-                                }}
-                            >
-                                {contrib.attributes['page-image'] && (
-                                    <CardMedia
-                                        component='img'
-                                        height='200'
-                                        image={
-                                            contrib.attributes['page-image']
-                                        } // You'll need to make sure the image paths load properly
-                                        alt={contrib.attributes['page-name']}
-                                        sx={{ objectFit: 'cover' }}
-                                    />
-                                )}
-                                <CardContent sx={{ flexGrow: 1 }}>
-                                    <Typography
-                                        gutterBottom
-                                        variant='h5'
-                                        component='h2'
-                                        fontWeight='bold'
-                                    >
-                                        {contrib.attributes['page-name'] ||
-                                            'Unknown Contributor'}
-                                    </Typography>
-
-                                    {contrib.attributes['page-location'] && (
-                                        <Typography
-                                            variant='body2'
-                                            color='text.secondary'
-                                            gutterBottom
-                                        >
-                                            <strong>Location:</strong>{' '}
-                                            {
-                                                contrib.attributes[
-                                                    'page-location'
-                                                ]
-                                            }
-                                        </Typography>
-                                    )}
-
-                                    {contrib.attributes['page-firstcommit'] && (
-                                        <Typography
-                                            variant='body2'
-                                            color='text.secondary'
-                                            gutterBottom
-                                        >
-                                            <strong>First Commit:</strong>{' '}
-                                            {
-                                                contrib.attributes[
-                                                    'page-firstcommit'
-                                                ]
-                                            }
-                                        </Typography>
-                                    )}
-
-                                    {contrib.attributes['page-pronouns'] && (
-                                        <Typography
-                                            variant='body2'
-                                            color='text.secondary'
-                                            gutterBottom
-                                        >
-                                            <strong>Pronouns:</strong>{' '}
-                                            {
-                                                contrib.attributes[
-                                                    'page-pronouns'
-                                                ]
-                                            }
-                                        </Typography>
-                                    )}
-
-                                    {contrib.attributes['page-intro'] && (
-                                        <Typography
-                                            variant='body2'
-                                            sx={{ mt: 2 }}
-                                            color='text.secondary'
-                                        >
-                                            {contrib.attributes['page-intro']}
-                                        </Typography>
-                                    )}
-                                </CardContent>
-
-                                {/* 
-                                   You can selectively show the main HTML content below or on a separate page:
-                                   <div style={{ padding: '0 16px 16px' }} dangerouslySetInnerHTML={{ __html: (adocModules[contrib.path] as any).default }} /> 
-                                */}
-                            </Card>
+                    {contributorPaths.map((path) => (
+                        <Grid size={{ xs: 12, sm: 6, md: 4 }} key={path}>
+                            <ContributorCard
+                                loader={adocModules[path]}
+                                slug={path
+                                    .replace('./pages/contributors/', '')
+                                    .replace('.adoc', '')}
+                            />
                         </Grid>
                     ))}
                 </Grid>
