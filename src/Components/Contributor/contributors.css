@@ -62,3 +62,21 @@
     background-color: #f3f3f3;
     color: #333;
 }
+.social-link-large {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background-color: #f3f3f3;
+    color: #333;
+    transition:
+        transform 0.2s,
+        background-color 0.2s;
+}
+
+.social-link-large:hover {
+    background-color: #e0e0e0;
+    transform: translateY(-4px);
+}

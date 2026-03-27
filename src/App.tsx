@@ -1,13 +1,10 @@
-import { useState, useEffect, type ReactEventHandler } from 'react';
+import { useState, useEffect } from 'react';
 import {
     Box,
     Typography,
     useMediaQuery,
     useTheme,
     Grid,
-    Card,
-    CardContent,
-    CardMedia,
 } from '@mui/material';
 import JenkinsLogo from './images/jenkins.png';
 import ContributorCard from './Components/Contributor/ContributorCard';
